@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+    <title>Tarik Tambang PAI – Iman Kepada Malaikat</title>
+    
+    <!-- Google Fonts: Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tone.js untuk Efek Suara Interaktif -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #DDEBF8;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Animasi Tarik Tambang */
+        @keyframes bounceSlight {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .character-bounce {
+            animation: bounceSlight 0.8s infinite ease-in-out;
+        }
+
+        /* Efek Getar saat salah jawab */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Transisi pergeseran tali */
+        .rope-container {
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(12, 26, 105, 0.2);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-[#0C1A69]">
+
+    <!-- HEADER / NAVBAR -->
+    <header class="w-full bg-white/80 backdrop-blur-md shadow-sm border-b border-blue-200/60 px-4 py-3 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-black text-xl shadow-md">
+                    🕌
+                </div>
+                <div>
+                    <h1 class="font-black text-lg sm:text-xl leading-tight text-[#0C1A69]">TARIK TAMBANG PAI</h1>
+                    <p class="text-xs font-bold text-emerald-700 tracking-wide">Materi: Iman Kepada Malaikat Allah</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-xl bg-blue-100 hover:bg-blue-200 text-[#0C1A69] font-bold text-sm transition flex items-center gap-1.5 shadow-sm" title="Suara">
+                    <span id="sound-icon">🔊</span>
+                    <span class="hidden sm:inline" id="sound-text">Suara Hidup</span>
+                </button>
+                <button id="btn-home" onclick="showMenu()" class="hidden p-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm transition flex items-center gap-1.5 shadow-sm">
+                    <span>🏠</span>
+                    <span class="hidden sm:inline">Menu Utama</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow flex flex-col items-center justify-center p-4 max-w-6xl w-full mx-auto">
+
+        <!-- 1. LAYAR MENU UTAMA -->
+        <section id="screen-menu" class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border-4 border-white p-6 sm:p-10 text-center transition-all">
+            <div class="inline-block px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs uppercase tracking-wider mb-3">
+                Media Pembelajaran Interaktif Kelas & IFP
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-black text-[#0C1A69] mb-3">
+                Iman Kepada Malaikat
+            </h2>
+            <p class="text-slate-600 font-semibold text-sm sm:text-base mb-8 max-w-lg mx-auto">
+                Uji pemahamanmu tentang nama-nama malaikat, tugas-tugasnya, sifat malaikat, serta hikmah beriman kepada malaikat melalui adu cepat tarik tambang!
+            </p>
+
+            <!-- Pilihan Mode Permainan -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <!-- Mode SOLO -->
+                <button onclick="startGame('SOLO')" class="group relative bg-gradient-to-b from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 text-left border-b-4 border-blue-900">
+                    <div class="text-4xl mb-2">🧑‍🎓 vs 🤖</div>
+                    <h3 class="text-xl font-black mb-1">MODE SOLO</h3>
+                    <p class="text-blue-100 text-xs font-semibold">Bermain sendiri melawan Bot Cerdas. Cocok untuk latihan mandiri.</p>
+                </button>
+
+                <!-- Mode DUEL -->
+                <button onclick="startGame('DUEL')" class="group relative bg-gradient-to-b from-emerald-500 to-teal-700 hover:from-emerald-600 hover:to-teal-800 text-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 text-left border-b-4 border-teal-900">
+                    <div class="text-4xl mb-2">🔵 vs 🔴</div>
+                    <h3 class="text-xl font-black mb-1">MODE DUEL / TIM</h3>
+                    <p class="text-emerald-100 text-xs font-semibold">Adu cepat 2 siswa atau 2 kelompok di satu layar (Smartboard / HP).</p>
+                </button>
+            </div>
+
+            <!-- Pilihan Tingkat Kesulitan / Jumlah Soal -->
+            <div class="bg-slate-100 rounded-2xl p-4 flex flex-wrap items-center justify-center gap-4 text-sm font-bold text-slate-700">
+                <span>Target Kemenangan:</span>
+                <div class="flex gap-2">
+                    <button onclick="setWinTarget(4)" id="target-4" class="target-btn px-3 py-1.5 rounded-xl bg-[#0C1A69] text-white transition">Cepat (4 Tarikan)</button>
+                    <button onclick="setWinTarget(6)" id="target-6" class="target-btn px-3 py-1.5 rounded-xl bg-white text-slate-700 hover:bg-slate-200 transition">Sedang (6 Tarikan)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. LAYAR PERMAINAN -->
+        <section id="screen-game" class="hidden w-full flex flex-col gap-4">
+            
+            <!-- ARENA TARIK TAMBANG (VISUAL SVG INTERAKTIF) -->
+            <div class="w-full bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 rounded-3xl shadow-md border-4 border-white p-3 sm:p-5 relative overflow-hidden">
+                
+                <!-- Papan Skor Atas -->
+                <div class="flex justify-between items-center mb-2 px-2">
+                    <div class="flex items-center gap-2 bg-blue-600 text-white px-3 sm:px-4 py-1.5 rounded-2xl shadow font-black text-sm sm:text-base">
+                        <span>TIM BIRU</span>
+                        <span id="score-left" class="bg-white text-blue-700 px-2 py-0.5 rounded-lg text-xs sm:text-sm">0</span>
+                    </div>
+
+                    <div id="status-badge" class="bg-white/90 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-[#0C1A69] shadow-sm">
+                        Posisi Seimbang!
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-rose-600 text-white px-3 sm:px-4 py-1.5 rounded-2xl shadow font-black text-sm sm:text-base">
+                        <span id="score-right" class="bg-white text-rose-700 px-2 py-0.5 rounded-lg text-xs sm:text-sm">0</span>
+                        <span id="right-team-name">TIM MERAH</span>
+                    </div>
+                </div>
+
+                <!-- Visual Lapangan & Tali -->
+                <div class="relative w-full h-36 sm:h-44 flex items-center justify-center overflow-hidden rounded-2xl bg-white/40 border border-white/60">
+                    
+                    <!-- Garis Batas Menang Kiri & Kanan -->
+                    <div class="absolute left-[18%] top-0 bottom-0 w-1 border-l-4 border-dashed border-blue-500/60 flex flex-col justify-end pb-1">
+                        <span class="text-[10px] font-black text-blue-700 -ml-6 bg-white/80 px-1 rounded">MENANG</span>
+                    </div>
+                    <div class="absolute right-[18%] top-0 bottom-0 w-1 border-r-4 border-dashed border-rose-500/60 flex flex-col justify-end pb-1">
+                        <span class="text-[10px] font-black text-rose-700 -mr-6 bg-white/80 px-1 rounded">MENANG</span>
+                    </div>
+
+                    <!-- Garis Tengah -->
+                    <div class="absolute left-1/2 top-0 bottom-0 w-1 bg-amber-500/50 -translate-x-1/2"></div>
+
+                    <!-- Kontainer Bergerak (Tali + Karakter Kiri & Kanan) -->
+                    <div id="rope-visual" class="rope-container flex items-center justify-center w-full" style="transform: translateX(0px);">
+                        <svg viewBox="0 0 800 160" class="w-[750px] sm:w-[900px] max-w-none h-36 sm:h-44 overflow-visible">
+                            <!-- Tali Tambang -->
+                            <line x1="120" y1="105" x2="680" y2="105" stroke="#B45309" stroke-width="10" stroke-linecap="round" />
+                            <line x1="120" y1="105" x2="680" y2="105" stroke="#F59E0B" stroke-width="4" stroke-dasharray="12 8" stroke-linecap="round" />
+                            
+                            <!-- Pita Merah Penanda Tengah Tali -->
+                            <polygon points="400,105 390,132 400,125 410,132" fill="#EF4444" />
+                            <circle cx="400" cy="105" r="7" fill="#DC2626" />
+
+                            <!-- Karakter Tim Biru (Kiri) -->
+                            <g class="character-bounce" transform="translate(170, 35)">
+                                <!-- Badan -->
+                                <rect x="15" y="42" width="40" height="45" rx="14" fill="#2563EB" />
+                                <!-- Kepala -->
+                                <circle cx="35" cy="24" r="20" fill="#FDE68A" />
+                                <!-- Peci / Kopiah -->
+                                <path d="M17,18 Q35,5 53,18 L50,10 Q35,2 20,10 Z" fill="#1E3A8A" />
+                                <!-- Mata -->
+                                <circle cx="42" cy="22" r="2.5" fill="#1E293B" />
+                                <!-- Tangan memegang tali -->
+                                <circle cx="52" cy="70" r="7" fill="#FDE68A" />
+                                <circle cx="28" cy="70" r="7" fill="#FDE68A" />
+                                <!-- Kaki -->
+                                <rect x="15" y="85" width="12" height="22" rx="6" fill="#1E3A8A" transform="rotate(-15 15 85)" />
+                                <rect x="38" y="85" width="12" height="22" rx="6" fill="#1E3A8A" transform="rotate(15 38 85)" />
+                            </g>
+
+                            <!-- Karakter Tim Merah / Bot (Kanan) -->
+                            <g class="character-bounce" transform="translate(560, 35)">
+                                <!-- Badan -->
+                                <rect x="15" y="42" width="40" height="45" rx="14" fill="#E11D48" />
+                                <!-- Kepala -->
+                                <circle cx="35" cy="24" r="20" fill="#FDE68A" />
+                                <!-- Kerudung / Peci -->
+                                <path d="M15,24 C15,4 55,4 55,24 L58,42 L12,42 Z" fill="#9F1239" opacity="0.85" />
+                                <circle cx="35" cy="24" r="15" fill="#FDE68A" />
+                                <!-- Mata -->
+                                <circle cx="28" cy="22" r="2.5" fill="#1E293B" />
+                                <!-- Tangan memegang tali -->
+                                <circle cx="18" cy="70" r="7" fill="#FDE68A" />
+                                <circle cx="42" cy="70" r="7" fill="#FDE68A" />
+                                <!-- Kaki -->
+                                <rect x="20" y="85" width="12" height="22" rx="6" fill="#881337" transform="rotate(-15 20 85)" />
+                                <rect x="43" y="85" width="12" height="22" rx="6" fill="#881337" transform="rotate(15 43 85)" />
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Rumput Bawah -->
+                    <div class="absolute bottom-0 left-0 right-0 h-4 bg-emerald-500/80"></div>
+                </div>
+            </div>
+
+            <!-- AREA KUIS (TERGANTUNG MODE SOLO ATAU DUEL) -->
+            <div id="quiz-area" class="w-full">
+                <!-- Diisi secara dinamis oleh JavaScript -->
+            </div>
+
+        </section>
+
+        <!-- 3. LAYAR KEMENANGAN / HASIL AKHIR -->
+        <section id="screen-result" class="hidden w-full max-w-xl bg-white rounded-3xl shadow-xl border-4 border-white p-6 sm:p-10 text-center">
+            <div id="winner-trophy" class="text-6xl sm:text-7xl mb-4 animate-bounce">🏆</div>
+            <h2 id="winner-title" class="text-2xl sm:text-4xl font-black text-[#0C1A69] mb-2">
+                TIM BIRU MENANG!
+            </h2>
+            <p id="winner-subtitle" class="text-slate-600 font-bold text-sm sm:text-base mb-6">
+                MasyaAllah! Pemahamanmu tentang Iman Kepada Malaikat sangat luar biasa!
+            </p>
+
+            <!-- Ringkasan Skor -->
+            <div class="bg-blue-50 rounded-2xl p-4 mb-6 grid grid-cols-2 gap-4 border border-blue-100">
+                <div>
+                    <p class="text-xs font-bold text-blue-600 uppercase">Skor Tim Biru</p>
+                    <p id="final-score-left" class="text-3xl font-black text-blue-800">0</p>
+                </div>
+                <div>
+                    <p id="final-label-right" class="text-xs font-bold text-rose-600 uppercase">Skor Tim Merah</p>
+                    <p id="final-score-right" class="text-3xl font-black text-rose-800">0</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="restartCurrentMode()" class="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base shadow-lg transition transform hover:-translate-y-0.5">
+                    🔄 Main Lagi
+                </button>
+                <button onclick="showMenu()" class="px-6 py-3.5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-base transition">
+                    🏠 Kembali ke Menu
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="w-full text-center py-3 text-xs font-bold text-[#0C1A69]/60">
+        Game Edukasi PAI • Iman Kepada Malaikat Allah SWT
+    </footer>
+
+    <!-- LOGIKA GAME & BANK SOAL PAI -->
+    <script>
+        // ==========================================
+        // 1. BANK SOAL PAI: IMAN KEPADA MALAIKAT
+        // ==========================================
+        const bankSoalPAI = [
+            {
+                tanya: "Iman kepada malaikat Allah SWT termasuk rukun iman yang ke-...",
+                opsi: ["Pertama", "Kedua", "Ketiga", "Keempat"],
+                benar: 1
+            },
+            {
+                tanya: "Malaikat diciptakan oleh Allah SWT dari...",
+                opsi: ["Tanah liat", "Api yang menyala", "Nur (Cahaya)", "Air yang mengalir"],
+                benar: 2
+            },
+            {
+                tanya: "Malaikat yang bertugas menyampaikan wahyu kepada para Nabi dan Rasul adalah...",
+                opsi: ["Malaikat Mikail", "Malaikat Jibril", "Malaikat Israfil", "Malaikat Izrail"],
+                benar: 1
+            },
+            {
+                tanya: "Malaikat yang bertugas membagikan rezeki dan menurunkan hujan adalah...",
+                opsi: ["Malaikat Mikail", "Malaikat Ridwan", "Malaikat Rakib", "Malaikat Malik"],
+                benar: 0
+            },
+            {
+                tanya: "Siapakah malaikat yang bertugas meniup sangkakala pada hari kiamat?",
+                opsi: ["Malaikat Izrail", "Malaikat Munkar", "Malaikat Israfil", "Malaikat Atid"],
+                benar: 2
+            },
+            {
+                tanya: "Malaikat yang bertugas mencabut nyawa seluruh makhluk hidup adalah...",
+                opsi: ["Malaikat Malik", "Malaikat Izrail", "Malaikat Nakir", "Malaikat Jibril"],
+                benar: 1
+            },
+            {
+                tanya: "Dua malaikat yang bertugas menanyai manusia di alam kubur adalah...",
+                opsi: ["Rakib dan Atid", "Malik dan Ridwan", "Munkar dan Nakir", "Jibril dan Mikail"],
+                benar: 2
+            },
+            {
+                tanya: "Malaikat yang bertugas mencatat amal kebaikan manusia adalah...",
+                opsi: ["Malaikat Rakib", "Malaikat Atid", "Malaikat Ridwan", "Malaikat Mikail"],
+                benar: 0
+            },
+            {
+                tanya: "Malaikat yang bertugas mencatat amal keburukan manusia adalah...",
+                opsi: ["Malaikat Rakib", "Malaikat Malik", "Malaikat Atid", "Malaikat Nakir"],
+                benar: 2
+            },
+            {
+                tanya: "Malaikat yang bertugas menjaga pintu neraka adalah...",
+                opsi: ["Malaikat Ridwan", "Malaikat Malik", "Malaikat Izrail", "Malaikat Israfil"],
+                benar: 1
+            },
+            {
+                tanya: "Malaikat yang bertugas menjaga pintu surga adalah...",
+                opsi: ["Malaikat Ridwan", "Malaikat Malik", "Malaikat Jibril", "Malaikat Mikail"],
+                benar: 0
+            },
+            {
+                tanya: "Berikut ini yang merupakan sifat-sifat malaikat Allah adalah...",
+                opsi: ["Memiliki hawa nafsu", "Selalu patuh dan tidak pernah maksiat", "Makan dan minum seperti manusia", "Dapat dilihat oleh mata biasa"],
+                benar: 1
+            },
+            {
+                tanya: "Jumlah malaikat yang wajib diketahui oleh setiap umat Islam ada...",
+                opsi: ["5 Malaikat", "10 Malaikat", "25 Malaikat", "99 Malaikat"],
+                benar: 1
+            },
+            {
+                tanya: "Nama lain dari Malaikat Jibril yang sering disebut dalam Al-Qur'an adalah...",
+                opsi: ["Ruhul Qudus", "Zabaniyah", "Kiraman Katibin", "Malakul Maut"],
+                benar: 0
+            },
+            {
+                tanya: "Malaikat pencatat amal (Rakib dan Atid) disebut juga dengan sebutan...",
+                opsi: ["Ruhul Amin", "Kiraman Katibin", "Zabaniyah", "Hamalatul Arsy"],
+                benar: 1
+            },
+            {
+                tanya: "Salah satu hikmah beriman kepada malaikat Rakib dan Atid adalah...",
+                opsi: ["Malas beribadah karena merasa aman", "Berhati-hati dalam berucap dan bertindak", "Berani berbuat curang saat sepi", "Sombong dengan amal kebaikan"],
+                benar: 1
+            },
+            {
+                tanya: "Hukum beriman kepada malaikat-malaikat Allah SWT adalah...",
+                opsi: ["Sunnah Muakkad", "Fardu Kifayah", "Fardu 'Ain", "Mubah"],
+                benar: 2
+            },
+            {
+                tanya: "Perbedaan utama antara malaikat dan jin/setan adalah...",
+                opsi: ["Malaikat dari cahaya, jin dari api", "Malaikat dari tanah, jin dari cahaya", "Malaikat sombong, jin selalu patuh", "Malaikat berjenis kelamin laki-laki"],
+                benar: 0
+            },
+            {
+                tanya: "Wahyu terakhir yang disampaikan Malaikat Jibril kepada Nabi Muhammad SAW turun di...",
+                opsi: ["Gua Hira", "Padang Arafah", "Bukit Shafa", "Masjidil Aqsa"],
+                benar: 1
+            },
+            {
+                tanya: "Ketika seseorang rajin bersedekah dan bersyukur atas nikmat hujan, ia meneladani iman kepada malaikat...",
+                opsi: ["Mikail", "Izrail", "Malik", "Israfil"],
+                benar: 0
+            }
+        ];
+
+        // ==========================================
+        // 2. VARIABEL STATE PERMAINAN
+        // ==========================================
+        let gameMode = 'SOLO'; // 'SOLO' atau 'DUEL'
+        let winTarget = 4;     // Selisih tarikan untuk menang
+        let ropePosition = 0;  // Negatif = Kiri (Biru) unggul, Positif = Kanan (Merah) unggul
+        let scoreLeft = 0;
+        let scoreRight = 0;
+        let isGameOver = false;
+        let soundEnabled = true;
+
+        // Timer & Bot
+        let botTimer = null;
+        let soloQuestions = [];
+        let soloIndex = 0;
+        let leftQuestions = [];
+        let leftIndex = 0;
+        let rightQuestions = [];
+        let rightIndex = 0;
+        let lockLeft = false;
+        let lockRight = false;
+
+        // ==========================================
+        // 3. SISTEM AUDIO (TONE.JS)
+        // ==========================================
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && window.Tone) {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n");
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["A2", "G#2"], "8n");
+                } else if (type === 'win') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("C5", "8n", now);
+                    synth.triggerAttackRelease("E5", "8n", now + 0.12);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.24);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.36);
+                }
+            } catch (e) {
+                // Abaikan error audio jika browser memblokir autoplay
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('sound-text').textContent = soundEnabled ? 'Suara Hidup' : 'Suara Mati';
+        }
+
+        // ==========================================
+        // 4. NAVIGASI & PENGATURAN MENU
+        // ==========================================
+        function setWinTarget(target) {
+            winTarget = target;
+            document.querySelectorAll('.target-btn').forEach(btn => {
+                btn.classList.remove('bg-[#0C1A69]', 'text-white');
+                btn.classList.add('bg-white', 'text-slate-700');
+            });
+            const activeBtn = document.getElementById(`target-${target}`);
+            activeBtn.classList.remove('bg-white', 'text-slate-700');
+            activeBtn.classList.add('bg-[#0C1A69]', 'text-white');
+        }
+
+        function showMenu() {
+            clearInterval(botTimer);
+            isGameOver = true;
+            document.getElementById('screen-menu').classList.remove('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+        }
+
+        function restartCurrentMode() {
+            startGame(gameMode);
+        }
+
+        // Fungsi mengacak array soal
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ==========================================
+        // 5. MULAI PERMAINAN
+        // ==========================================
+        function startGame(mode) {
+            gameMode = mode;
+            ropePosition = 0;
+            scoreLeft = 0;
+            scoreRight = 0;
+            isGameOver = false;
+            lockLeft = false;
+            lockRight = false;
+            clearInterval(botTimer);
+
+            // UI Reset
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+
+            document.getElementById('right-team-name').textContent = mode === 'SOLO' ? 'BOT PINTAR' : 'TIM MERAH';
+            updateArenaVisual();
+
+            if (mode === 'SOLO') {
+                soloQuestions = shuffleArray(bankSoalPAI);
+                soloIndex = 0;
+                renderSoloQuiz();
+                startBotLogic();
+            } else {
+                leftQuestions = shuffleArray(bankSoalPAI);
+                rightQuestions = shuffleArray(bankSoalPAI);
+                leftIndex = 0;
+                rightIndex = 0;
+                renderDuelQuiz();
+            }
+        }
+
+        // ==========================================
+        // 6. LOGIKA MODE SOLO (1 PEMAIN VS BOT)
+        // ==========================================
+        function renderSoloQuiz() {
+            if (isGameOver) return;
+            if (soloIndex >= soloQuestions.length) {
+                soloQuestions = shuffleArray(bankSoalPAI);
+                soloIndex = 0;
+            }
+            const q = soloQuestions[soloIndex];
+            const labels = ['A', 'B', 'C', 'D'];
+
+            const html = `
+                <div id="solo-card" class="max-w-3xl mx-auto bg-white rounded-3xl shadow-lg border-4 border-blue-100 p-5 sm:p-8">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 font-extrabold text-xs">
+                            PERTANYAAN #${soloIndex + 1}
+                        </span>
+                        <span class="text-xs font-bold text-slate-400">Jawab cepat sebelum Bot menarik tali!</span>
+                    </div>
+                    <h3 class="text-lg sm:text-2xl font-black text-[#0C1A69] mb-6 leading-snug">
+                        ${q.tanya}
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                        ${q.opsi.map((opt, idx) => `
+                            <button onclick="handleSoloAnswer(${idx}, this)" 
+                                class="solo-opt-btn flex items-center gap-3 p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 border-2 border-slate-200 hover:border-blue-400 text-left font-extrabold text-sm sm:text-base text-slate-800 transition active:scale-95">
+                                <span class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 font-black">
+                                    ${labels[idx]}
+                                </span>
+                                <span>${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('quiz-area').innerHTML = html;
+        }
+
+        function handleSoloAnswer(selectedIndex, btnElement) {
+            if (isGameOver || lockLeft) return;
+            const q = soloQuestions[soloIndex];
+            const allBtns = document.querySelectorAll('.solo-opt-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            if (selectedIndex === q.benar) {
+                playSound('correct');
+                btnElement.classList.remove('bg-slate-50', 'border-slate-200');
+                btnElement.classList.add('bg-emerald-500', 'border-emerald-600', 'text-white');
+                scoreLeft++;
+                ropePosition--; // Tarik ke kiri (Tim Biru)
+                updateArenaVisual();
+                checkWinner();
+
+                if (!isGameOver) {
+                    setTimeout(() => {
+                        soloIndex++;
+                        renderSoloQuiz();
+                    }, 550);
+                }
+            } else {
+                playSound('wrong');
+                btnElement.classList.remove('bg-slate-50', 'border-slate-200');
+                btnElement.classList.add('bg-rose-500', 'border-rose-600', 'text-white');
+                // Tunjukkan jawaban benar
+                allBtns[q.benar].classList.add('bg-emerald-100', 'border-emerald-500');
+                document.getElementById('solo-card').classList.add('animate-shake');
+
+                setTimeout(() => {
+                    if (!isGameOver) {
+                        soloIndex++;
+                        renderSoloQuiz();
+                    }
+                }, 900);
+            }
+        }
+
+        function startBotLogic() {
+            // Bot menarik tali setiap 4.8 detik secara otomatis
+            botTimer = setInterval(() => {
+                if (isGameOver) return;
+                scoreRight++;
+                ropePosition++; // Tarik ke kanan (Bot)
+                updateArenaVisual();
+                checkWinner();
+            }, 4800);
+        }
+
+        // ==========================================
+        // 7. LOGIKA MODE DUEL (2 TIM / SPLIT SCREEN)
+        // ==========================================
+        function renderDuelQuiz() {
+            const html = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- PANEL TIM BIRU (KIRI) -->
+                    <div id="panel-left" class="bg-white rounded-3xl shadow-lg border-4 border-blue-400 p-4 sm:p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="px-3 py-1 rounded-xl bg-blue-600 text-white font-black text-xs">TIM BIRU</span>
+                                <span id="q-num-left" class="text-xs font-bold text-blue-600">Soal #1</span>
+                            </div>
+                            <h3 id="q-text-left" class="text-base sm:text-lg font-black text-[#0C1A69] mb-4 min-h-[3.5rem]"></h3>
+                        </div>
+                        <div id="q-opts-left" class="grid grid-cols-1 gap-2.5"></div>
+                    </div>
+
+                    <!-- PANEL TIM MERAH (KANAN) -->
+                    <div id="panel-right" class="bg-white rounded-3xl shadow-lg border-4 border-rose-400 p-4 sm:p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="px-3 py-1 rounded-xl bg-rose-600 text-white font-black text-xs">TIM MERAH</span>
+                                <span id="q-num-right" class="text-xs font-bold text-rose-600">Soal #1</span>
+                            </div>
+                            <h3 id="q-text-right" class="text-base sm:text-lg font-black text-[#0C1A69] mb-4 min-h-[3.5rem]"></h3>
+                        </div>
+                        <div id="q-opts-right" class="grid grid-cols-1 gap-2.5"></div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('quiz-area').innerHTML = html;
+            loadDuelQuestion('left');
+            loadDuelQuestion('right');
+        }
+
+        function loadDuelQuestion(side) {
+            if (isGameOver) return;
+            const labels = ['A', 'B', 'C', 'D'];
+            
+            if (side === 'left') {
+                if (leftIndex >= leftQuestions.length) {
+                    leftQuestions = shuffleArray(bankSoalPAI);
+                    leftIndex = 0;
+                }
+                const q = leftQuestions[leftIndex];
+                document.getElementById('q-num-left').textContent = `Soal #${leftIndex + 1}`;
+                document.getElementById('q-text-left').textContent = q.tanya;
+                document.getElementById('q-opts-left').innerHTML = q.opsi.map((opt, idx) => `
+                    <button onclick="handleDuelAnswer('left', ${idx}, this)" 
+                        class="left-opt flex items-center gap-2.5 p-3 rounded-xl bg-blue-50/70 hover:bg-blue-100 border-2 border-blue-200 text-left font-extrabold text-xs sm:text-sm text-slate-800 transition active:scale-95">
+                        <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 font-black">${labels[idx]}</span>
+                        <span>${opt}</span>
+                    </button>
+                `).join('');
+            } else {
+                if (rightIndex >= rightQuestions.length) {
+                    rightQuestions = shuffleArray(bankSoalPAI);
+                    rightIndex = 0;
+                }
+                const q = rightQuestions[rightIndex];
+                document.getElementById('q-num-right').textContent = `Soal #${rightIndex + 1}`;
+                document.getElementById('q-text-right').textContent = q.tanya;
+                document.getElementById('q-opts-right').innerHTML = q.opsi.map((opt, idx) => `
+                    <button onclick="handleDuelAnswer('right', ${idx}, this)" 
+                        class="right-opt flex items-center gap-2.5 p-3 rounded-xl bg-rose-50/70 hover:bg-rose-100 border-2 border-rose-200 text-left font-extrabold text-xs sm:text-sm text-slate-800 transition active:scale-95">
+                        <span class="w-7 h-7 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0 font-black">${labels[idx]}</span>
+                        <span>${opt}</span>
+                    </button>
+                `).join('');
+            }
+        }
+
+        function handleDuelAnswer(side, selectedIndex, btnElement) {
+            if (isGameOver) return;
+
+            if (side === 'left') {
+                if (lockLeft) return;
+                lockLeft = true;
+                const q = leftQuestions[leftIndex];
+                const btns = document.querySelectorAll('.left-opt');
+                btns.forEach(b => b.disabled = true);
+
+                if (selectedIndex === q.benar) {
+                    playSound('correct');
+                    btnElement.classList.add('!bg-emerald-500', '!border-emerald-600', '!text-white');
+                    scoreLeft++;
+                    ropePosition--; // Tarik ke kiri
+                    updateArenaVisual();
+                    checkWinner();
+                    setTimeout(() => {
+                        lockLeft = false;
+                        leftIndex++;
+                        loadDuelQuestion('left');
+                    }, 450);
+                } else {
+                    playSound('wrong');
+                    btnElement.classList.add('!bg-rose-600', '!border-rose-700', '!text-white');
+                    document.getElementById('panel-left').classList.add('animate-shake');
+                    setTimeout(() => {
+                        document.getElementById('panel-left').classList.remove('animate-shake');
+                        lockLeft = false;
+                        leftIndex++;
+                        loadDuelQuestion('left');
+                    }, 850); // Penalti waktu jika salah
+                }
+            } else {
+                if (lockRight) return;
+                lockRight = true;
+                const q = rightQuestions[rightIndex];
+                const btns = document.querySelectorAll('.right-opt');
+                btns.forEach(b => b.disabled = true);
+
+                if (selectedIndex === q.benar) {
+                    playSound('correct');
+                    btnElement.classList.add('!bg-emerald-500', '!border-emerald-600', '!text-white');
+                    scoreRight++;
+                    ropePosition++; // Tarik ke kanan
+                    updateArenaVisual();
+                    checkWinner();
+                    setTimeout(() => {
+                        lockRight = false;
+                        rightIndex++;
+                        loadDuelQuestion('right');
+                    }, 450);
+                } else {
+                    playSound('wrong');
+                    btnElement.classList.add('!bg-slate-700', '!border-slate-800', '!text-white');
+                    document.getElementById('panel-right').classList.add('animate-shake');
+                    setTimeout(() => {
+                        document.getElementById('panel-right').classList.remove('animate-shake');
+                        lockRight = false;
+                        rightIndex++;
+                        loadDuelQuestion('right');
+                    }, 850); // Penalti waktu jika salah
+                }
+            }
+        }
+
+        // ==========================================
+        // 8. UPDATE VISUAL ARENA & CEK PEMENANG
+        // ==========================================
+        function updateArenaVisual() {
+            document.getElementById('score-left').textContent = scoreLeft;
+            document.getElementById('score-right').textContent = scoreRight;
+
+            // Hitung pergeseran piksel proporsional dengan lebar kontainer
+            const maxShiftPercent = 28; // Maksimal geser 28% ke kiri/kanan
+            const shiftPercent = (ropePosition / winTarget) * maxShiftPercent;
+            const ropeEl = document.getElementById('rope-visual');
+            ropeEl.style.transform = `translateX(${shiftPercent}%)`;
+
+            // Update teks status
+            const statusBadge = document.getElementById('status-badge');
+            if (ropePosition === 0) {
+                statusBadge.textContent = "Posisi Seimbang!";
+                statusBadge.className = "bg-white/90 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-[#0C1A69] shadow-sm";
+            } else if (ropePosition < 0) {
+                statusBadge.textContent = `Tim Biru Unggul (${Math.abs(ropePosition)}/${winTarget})`;
+                statusBadge.className = "bg-blue-600 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-white shadow-sm";
+            } else {
+                const rightName = gameMode === 'SOLO' ? 'Bot' : 'Tim Merah';
+                statusBadge.textContent = `${rightName} Unggul (${ropePosition}/${winTarget})`;
+                statusBadge.className = "bg-rose-600 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-white shadow-sm";
+            }
+        }
+
+        function checkWinner() {
+            if (Math.abs(ropePosition) >= winTarget) {
+                isGameOver = true;
+                clearInterval(botTimer);
+                playSound('win');
+
+                const isBlueWin = ropePosition <= -winTarget;
+                setTimeout(() => {
+                    document.getElementById('screen-game').classList.add('hidden');
+                    document.getElementById('screen-result').classList.remove('hidden');
+
+                    const titleEl = document.getElementById('winner-title');
+                    const subEl = document.getElementById('winner-subtitle');
+                    const trophyEl = document.getElementById('winner-trophy');
+
+                    document.getElementById('final-score-left').textContent = scoreLeft;
+                    document.getElementById('final-score-right').textContent = scoreRight;
+                    document.getElementById('final-label-right').textContent = gameMode === 'SOLO' ? 'Skor Bot' : 'Skor Tim Merah';
+
+                    if (isBlueWin) {
+                        trophyEl.textContent = "🏆";
+                        titleEl.textContent = "TIM BIRU MENANG!";
+                        titleEl.className = "text-2xl sm:text-4xl font-black text-blue-700 mb-2";
+                        subEl.textContent = "Alhamdulillah! Pemahamanmu tentang Iman Kepada Malaikat sangat hebat!";
+                    } else {
+                        if (gameMode === 'SOLO') {
+                            trophyEl.textContent = "🤖";
+                            titleEl.textContent = "BOT PINTAR MENANG!";
+                            titleEl.className = "text-2xl sm:text-4xl font-black text-rose-700 mb-2";
+                            subEl.textContent = "Jangan menyerah! Ayo baca kembali materi tentang 10 Malaikat dan coba lagi!";
+                        } else {
+                            trophyEl.textContent = "🏆";
+                            titleEl.textContent = "TIM MERAH MENANG!";
+                            titleEl.className = "text-2xl sm:text-4xl font-black text-rose-700 mb-2";
+                            subEl.textContent = "MasyaAllah! Tim Merah berhasil menarik tambang dengan cepat dan tepat!";
+                        }
+                    }
+                }, 600);
+            }
+        }
+    </script>
+</body>
+</html>
